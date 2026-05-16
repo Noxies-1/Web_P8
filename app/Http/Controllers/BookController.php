@@ -15,6 +15,7 @@ class BookController extends Controller
         $books = Book::with(['bookshelf', 'category'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
+
         return view('books.index', compact('books'));
     }
 
@@ -22,6 +23,7 @@ class BookController extends Controller
     {
         $bookshelves = Bookshelf::all();
         $categories = Category::all();
+
         return view('books.create', compact('bookshelves', 'categories'));
     }
 
@@ -39,21 +41,28 @@ class BookController extends Controller
         ]);
 
         if ($request->hasFile('cover')) {
+
             $path = $request->file('cover')->store('covers', 'public');
+
             $validated['cover'] = $path;
+
         } else {
+
             $validated['cover'] = 'covers/default.jpg';
         }
 
         Book::create($validated);
 
-        return redirect()->route('books.index')->with('success', 'Buku berhasil ditambahkan.');
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Buku berhasil ditambahkan.');
     }
 
     public function edit(Book $book)
     {
         $bookshelves = Bookshelf::all();
         $categories = Category::all();
+
         return view('books.edit', compact('book', 'bookshelves', 'categories'));
     }
 
@@ -71,16 +80,21 @@ class BookController extends Controller
         ]);
 
         if ($request->hasFile('cover')) {
+
             if ($book->cover && $book->cover !== 'covers/default.jpg') {
                 Storage::disk('public')->delete($book->cover);
             }
+
             $path = $request->file('cover')->store('covers', 'public');
+
             $validated['cover'] = $path;
         }
 
         $book->update($validated);
 
-        return redirect()->route('books.index')->with('success', 'Buku berhasil diperbarui.');
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Buku berhasil diperbarui.');
     }
 
     public function destroy(Book $book)
@@ -88,8 +102,11 @@ class BookController extends Controller
         if ($book->cover && $book->cover !== 'covers/default.jpg') {
             Storage::disk('public')->delete($book->cover);
         }
+
         $book->delete();
 
-        return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus.');
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Buku berhasil dihapus.');
     }
 }
