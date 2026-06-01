@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\BooksExport;
+use App\Imports\BooksImport;
 use App\Models\Book;
 use App\Models\Bookshelf;
 use App\Models\Category;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BookController extends Controller
 {
@@ -18,6 +22,42 @@ class BookController extends Controller
 
         return view('books.index', compact('books'));
     }
+
+
+    public function printPdf()
+    {
+        $books = Book::with(['bookshelf', 'category'])
+            ->orderBy('title')
+            ->get();
+
+        $pdf = Pdf::loadView('books.pdf', compact('books'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-data-buku.pdf');
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(new BooksExport, 'data-buku.xlsx');
+    }
+
+    public function importExcel(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'File Excel wajib dipilih.',
+            'file.mimes' => 'File harus berformat xlsx, xls, atau csv.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        Excel::import(new BooksImport, $request->file('file'));
+
+        return redirect()
+            ->route('books.index')
+            ->with('success', 'Data buku berhasil diimpor dari Excel.');
+    }
+
 
     public function create()
     {

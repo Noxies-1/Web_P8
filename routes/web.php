@@ -23,7 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('books', BookController::class);
+    Route::get('/books/print-pdf', [BookController::class, 'printPdf'])->name('books.print-pdf');
+    Route::get('/books/export-excel', [BookController::class, 'exportExcel'])->name('books.export-excel');
+    Route::post('/books/import-excel', [BookController::class, 'importExcel'])->name('books.import-excel');
+    Route::resource('books', BookController::class)->except(['show']);
     Route::resource('bookshelves', BookshelfController::class);
     Route::resource('categories', CategoryController::class);
 
